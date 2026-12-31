@@ -9,7 +9,9 @@ module.exports = function renderPage (content, title) {
 ${content}
 <script>
 injectAnchors()
+scrollToHash()
 ${injectAnchors.toString()}
+${scrollToHash.toString()}
 </script>
 `)
   document.close()
@@ -30,5 +32,25 @@ function injectAnchors () {
     anchor.setAttribute('class', 'agregore-header-anchor')
     anchor.innerHTML = element.innerHTML
     element.innerHTML = anchor.outerHTML
+  }
+}
+
+function scrollToHash () {
+  const rawId = window.location.hash.slice(1)
+  if (!rawId) return
+
+  let decodedId = rawId
+  try {
+    decodedId = decodeURIComponent(rawId)
+  } catch (err) {
+    // Keep raw fragment when percent-decoding fails
+  }
+
+  const target = document.getElementById(decodedId) ||
+    document.getElementById(rawId) ||
+    Array.from(document.getElementsByName(decodedId)).find((el) => el.tagName === 'A')
+
+  if (target) {
+    target.scrollIntoView()
   }
 }
